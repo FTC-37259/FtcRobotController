@@ -139,7 +139,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
 
 
             // Combine the joystick requests for each axis-motion to determine each wheel's power.
-            // Set up a variable for each drive wheel to save the power level for telemetry.
+            // Set up a variable for each drive wheel to  save the power level for telemetry.
             double frontLeftPower  = axial + lateral + yaw;
             double frontRightPower = axial - lateral - yaw;
             double backLeftPower   = axial - lateral + yaw;
@@ -256,7 +256,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             telemetry.addData("Shooter power", "%4.2f" , baconShooterMotorPower );
             telemetry.addData("Shooter power adjustment", "%4.2f" , baconShooterMotorPowerChange );
             telemetry.addData("Rotator power", "%4.2f" , baconRotatorPower );
-            telemetry.addData("Precision mode exists! ", "%4.2f" , baconPrecisionMode );
+            telemetry.addData("Precision mode exists! ", "%s" , baconPrecisionMode ? "true" : "false" );
             telemetry.update();
 
         }
