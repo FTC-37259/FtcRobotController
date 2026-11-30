@@ -140,7 +140,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
 
 
             // Combine the joystick requests for each axis-motion to determine each wheel's power.
-            // Set up a variable for each drive wheel to  save the power level for telemetry.
+            // Set up a variable for each drive wheel to  save the power levell for telemetry.
             double frontLeftPower  = axial + lateral + yaw;
             double frontRightPower = axial - lateral - yaw;
             double backLeftPower   = axial - lateral + yaw;
