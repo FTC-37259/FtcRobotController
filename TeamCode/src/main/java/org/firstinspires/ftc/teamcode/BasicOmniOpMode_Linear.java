@@ -29,11 +29,10 @@
 
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.hardware.CRServo;
 
@@ -80,8 +79,9 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
     private DcMotor baconIntakeMotor = null;
 
     private DcMotor baconShooterMotor = null;
-    private CRServo baconRotatorServo= null;
-    private DcMotor baconRotatorMotor = null;
+    private CRServo baconSliderServo = null;
+    private Servo baconSpatulaServo = null;
+    private DcMotor baconAscendingMotor = null;
 
 
     private double targetPollenPower = 0.70;
@@ -98,8 +98,9 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
         backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
         baconIntakeMotor = hardwareMap.get(DcMotor.class,"bacon_front_intake" );
         baconShooterMotor = hardwareMap.get(DcMotor.class,"bacon_shooter");
-        baconRotatorServo = hardwareMap.get(CRServo.class, "bacon_intake_servo");
-        baconRotatorMotor = hardwareMap.get(DcMotor.class,"bacon_spinthing_motor");
+        baconSliderServo = hardwareMap.get(CRServo.class, "bacon_slider_servo");
+        baconAscendingMotor = hardwareMap.get(DcMotor.class,"bacon_ascending_motor");
+        baconSpatulaServo = hardwareMap.get(Servo.class, "bacon_spatula_servo");
 
         // ########################################################################################
         // !!!            IMPORTANT Drive Information. Test your motor directions.            !!!!!
@@ -117,7 +118,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
         backRightDrive.setDirection(DcMotor.Direction.FORWARD);
         baconIntakeMotor.setDirection(DcMotor.Direction.REVERSE);
         baconShooterMotor.setDirection(DcMotor.Direction.FORWARD);
-        baconRotatorMotor.setDirection(DcMotor.Direction.FORWARD);
+        baconAscendingMotor.setDirection(DcMotor.Direction.FORWARD);
 
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
@@ -139,7 +140,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
 
 
             // Combine the joystick requests for each axis-motion to determine each wheel's power.
-            // Set up a variable for each drive wheel to  save the power level for telemetry.
+            // Set up a variable for each drive wheel to  save the power levell for telemetry.
             double frontLeftPower  = axial + lateral + yaw;
             double frontRightPower = axial - lateral - yaw;
             double backLeftPower   = axial - lateral + yaw;
@@ -231,22 +232,31 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             //Send to BaconInputMotor
             baconShooterMotor.setPower(baconShooterMotorPower);
 
-            //send power to bacon rotator
-            boolean baconRotator = gamepad2.a;
-            boolean baconRotatorReverse = gamepad2.b;
-            double baconRotatorPower = 0;
-            //If pressed, then track the power of BaconRB (1 or 0)
-            if (baconRotator == true) {
-                baconRotatorPower = 1;
-            } else if (baconRotatorReverse == true) {
-                baconRotatorPower = -1;
+            //send power to bacon conveyors
+
+            double baconAscendingPower = 0;
+            double baconSliderPower = 0;
+            //If pressed, then set the power of BaconConvyers (1 or 0)
+            if (gamepad2.y == true) {
+                baconAscendingPower = 1;
+                baconSliderPower = 1;
+            } else if (gamepad2.a == true) {
+                baconAscendingPower = -1;
+                baconSliderPower = -1;
             } else {
-                baconRotatorPower = 0;
+                baconAscendingPower = 0;
+                baconSliderPower = 0;
             }
-            //Send to BaconInputMotor
-            // Servo commented out since switched to Motor
-            // baconRotatorServo.setPower(baconRotatorPower);
-            baconRotatorMotor.setPower(baconRotatorPower);
+            double baconSpatulaPosition = 0;
+            //Send to BaconConvayers
+            if(gamepad2.x == true){
+                baconSpatulaPosition=0.5;
+            } else{
+                baconSpatulaPosition=0;
+            }
+            baconSpatulaServo.setPosition(baconSpatulaPosition);
+            baconSliderServo.setPower(baconSliderPower);
+            baconAscendingMotor.setPower(baconAscendingPower);
 
             // Show the elapsed game time and wheel power.
             telemetry.addData("Status", "Run Time: " + runtime.toString());
@@ -255,7 +265,9 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             telemetry.addData("Intake ballintakething", "%4.2f" , baconIntakeMotorPower );
             telemetry.addData("Shooter power", "%4.2f" , baconShooterMotorPower );
             telemetry.addData("Shooter power adjustment", "%4.2f" , baconShooterMotorPowerChange );
-            telemetry.addData("Rotator power", "%4.2f" , baconRotatorPower );
+            telemetry.addData("Ascender power", "%4.2f" , baconAscendingPower );
+            telemetry.addData("Slider power", "%4.2f" , baconSliderPower);
+            telemetry.addData("Spatula position", "%4.2f" , baconSpatulaPosition);
             telemetry.addData("Precision mode exists! ", "%s" , baconPrecisionMode ? "true" : "false" );
             telemetry.update();
 
