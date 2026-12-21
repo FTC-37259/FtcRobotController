@@ -83,7 +83,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
 
     DcMotorEx baconShooterMotor = null;
     private CRServo baconSliderServo = null;
-    private Servo baconSpatulaServo = null;
+    private CRServo baconSpatulaServo = null;
     private DcMotor baconAscendingMotor = null;
 
 
@@ -107,7 +107,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
         baconShooterMotor =(DcMotorEx)hardwareMap.get(DcMotor.class, "bacon_shooter");
         baconSliderServo = hardwareMap.get(CRServo.class, "bacon_slider_servo");
         baconAscendingMotor = hardwareMap.get(DcMotor.class,"bacon_ascending_motor");
-        baconSpatulaServo = hardwareMap.get(Servo.class, "bacon_spatula_servo");
+        baconSpatulaServo = hardwareMap.get(CRServo.class, "bacon_spatula_servo");
 
         // ########################################################################################
         // !!!            IMPORTANT Drive Information. Test your motor directions.            !!!!!
@@ -254,16 +254,20 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
 
             double baconAscendingPower = 0;
             double baconSliderPower = 0;
+            double baconSpatulaPower = 0;
             //If pressed, then set the power of BaconConvyers (1 or 0)
             if (gamepad2.y == true) {
                 baconAscendingPower = 1;
                 baconSliderPower = 1;
+                baconSpatulaPower=1;
             } else if (gamepad2.a == true) {
                 baconAscendingPower = -1;
                 baconSliderPower = -1;
+                baconSpatulaPower=-1;
             } else {
                 baconAscendingPower = 0;
                 baconSliderPower = 0;
+                baconSpatulaPower=0;
             }
             double baconSpatulaPosition = 0;
             //Send to BaconConvayers
@@ -272,7 +276,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             } else{
                 baconSpatulaPosition=0;
             }
-            baconSpatulaServo.setPosition(baconSpatulaPosition);
+            baconSpatulaServo.setPower(baconSpatulaPower);
             baconSliderServo.setPower(baconSliderPower);
             baconAscendingMotor.setPower(baconAscendingPower);
 
@@ -282,7 +286,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
             telemetry.addData("Intake ballintakething", "%4.2f" , baconIntakeMotorPower );
             telemetry.addData("Shooter power", "%4.2f" , baconTargetVelocity );
-            telemetry.addData("Shooter power adjustment", "%4.2f" , 0 );
+            //telemetry.addData("Shooter power adjustment", "%4.2f" , 0 );
             telemetry.addData("Ascender power", "%4.2f" , baconAscendingPower );
             telemetry.addData("Slider power", "%4.2f" , baconSliderPower);
             telemetry.addData("Spatula position", "%4.2f" , baconSpatulaPosition);
