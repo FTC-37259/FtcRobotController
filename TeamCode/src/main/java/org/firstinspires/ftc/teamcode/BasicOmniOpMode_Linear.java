@@ -32,6 +32,9 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -78,7 +81,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
 
     private DcMotor baconIntakeMotor = null;
 
-    private DcMotor baconShooterMotor = null;
+    DcMotorEx baconShooterMotor = null;
     private CRServo baconSliderServo = null;
     private Servo baconSpatulaServo = null;
     private DcMotor baconAscendingMotor = null;
@@ -86,6 +89,10 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
 
     private double targetPollenPower = 0.70;
     private double targetNectarPower = 0.92;
+    public static final double NEW_P = 1.2;
+    public static final double NEW_I = 0;
+    public static final double NEW_D = 0;
+    public static final double NEW_F = 12;
 
     @Override
     public void runOpMode() {
@@ -97,7 +104,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
         frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
         backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
         baconIntakeMotor = hardwareMap.get(DcMotor.class,"bacon_front_intake" );
-        baconShooterMotor = hardwareMap.get(DcMotor.class,"bacon_shooter");
+        baconShooterMotor =(DcMotorEx)hardwareMap.get(DcMotor.class, "bacon_shooter");
         baconSliderServo = hardwareMap.get(CRServo.class, "bacon_slider_servo");
         baconAscendingMotor = hardwareMap.get(DcMotor.class,"bacon_ascending_motor");
         baconSpatulaServo = hardwareMap.get(Servo.class, "bacon_spatula_servo");
@@ -127,7 +134,16 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
         waitForStart();
         runtime.reset();
 
-        double baconShooterMotorPowerChange = 0.0;
+        PIDFCoefficients pidfOrig = baconShooterMotor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        // Change coefficients using methods included with DcMotorEx class.
+        PIDFCoefficients pidfNew = new PIDFCoefficients(NEW_P, NEW_I, NEW_D, NEW_F);
+        baconShooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfNew);
+        double baconShooterMotorP = NEW_P;
+
+        // Re-read coefficients and verify change.
+        PIDFCoefficients pidfModified = baconShooterMotor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+        double baconTargetVelocity=1520;
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
@@ -210,27 +226,29 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             float baconShooterTriggerInput = gamepad2.left_trigger;
             boolean baconShooterIncrease = gamepad2.dpad_up;
             boolean baconShooterDecrease = gamepad2.dpad_down;
-            double baconShooterMotorPower = 0;
 
             //this is where we check for change with up dpad or down dpad
-            if (baconShooterIncrease == true && baconShooterMotorPowerChange < 0.5) {
-                baconShooterMotorPowerChange += 0.0001;
-            } else if (baconShooterDecrease == true && baconShooterMotorPowerChange < 0.5) {
-                baconShooterMotorPowerChange -= 0.0001;
+            if (baconShooterIncrease == true && baconShooterMotorP < 6) {
+                baconTargetVelocity += 0.0001;
+            } else if (baconShooterDecrease == true && baconShooterMotorP > 0.1) {
+                baconTargetVelocity -= 0.0001;
             }
 
             // If trigger pressed, shoot with nectar power level
             // If bumper pressed, shoot with pollen power level
             //
+            /*
             if (baconShooterTriggerInput > 0.2) {
-                baconShooterMotorPower = targetNectarPower + baconShooterMotorPowerChange;
+                baconTargetVelocity = targetNectarPower + baconShooterMotorPowerChange;
             } else if (baconShooterInput == true) {
-                baconShooterMotorPower = targetPollenPower + baconShooterMotorPowerChange;
+                baconTargetVelocity = targetPollenPower + baconShooterMotorPowerChange;
             } else {
-                baconShooterMotorPower = 0;
+                baconTargetVelocity = 0;
             }
+
+             */
             //Send to BaconInputMotor
-            baconShooterMotor.setPower(baconShooterMotorPower);
+            baconShooterMotor.setPower(baconTargetVelocity);
 
             //send power to bacon conveyors
 
@@ -263,12 +281,14 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
             telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
             telemetry.addData("Intake ballintakething", "%4.2f" , baconIntakeMotorPower );
-            telemetry.addData("Shooter power", "%4.2f" , baconShooterMotorPower );
-            telemetry.addData("Shooter power adjustment", "%4.2f" , baconShooterMotorPowerChange );
+            telemetry.addData("Shooter power", "%4.2f" , baconTargetVelocity );
+            telemetry.addData("Shooter power adjustment", "%4.2f" , 0 );
             telemetry.addData("Ascender power", "%4.2f" , baconAscendingPower );
             telemetry.addData("Slider power", "%4.2f" , baconSliderPower);
             telemetry.addData("Spatula position", "%4.2f" , baconSpatulaPosition);
             telemetry.addData("Precision mode exists! ", "%s" , baconPrecisionMode ? "true" : "false" );
+            telemetry.addData("targetVelocity","%.01f",baconTargetVelocity);
+            telemetry.addData("currentVelocity","%.01f",baconShooterMotor.getVelocity());
             telemetry.update();
 
         }

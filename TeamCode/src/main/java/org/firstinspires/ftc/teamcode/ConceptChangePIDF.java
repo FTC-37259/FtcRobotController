@@ -45,7 +45,7 @@ public class ConceptChangePIDF extends LinearOpMode {
 
         // Re-read coefficients and verify change.
         PIDFCoefficients pidfModified = motorExShooterBacon.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
-        double targetVelocity=2000;
+        double targetVelocity=1520;
 
         // display info to user
         while(opModeIsActive()) {
@@ -56,7 +56,7 @@ public class ConceptChangePIDF extends LinearOpMode {
             //this is where we check for change with up dpad or down dpad
             if (baconShooterIncrease == true && baconShooterMotorP < 6) {
                 baconShooterMotorP += 0.0001;
-            } else if (baconShooterDecrease == true && baconShooterMotorP < 0.1) {
+            } else if (baconShooterDecrease == true && baconShooterMotorP > 0.1) {
                 baconShooterMotorP -= 0.0001;
             }
 
@@ -79,6 +79,7 @@ public class ConceptChangePIDF extends LinearOpMode {
             telemetry.addData("P,I,D,F (modified)", "%.04f, %.04f, %.04f, %.04f",
                     pidfModified.p, pidfModified.i, pidfModified.d, pidfModified.f);
             telemetry.addData("targetVelocity","%.01f",targetVelocity);
+            telemetry.addData("currentVelocity","%.01f",motorExShooterBacon.getVelocity());
             telemetry.update();
         }
     }

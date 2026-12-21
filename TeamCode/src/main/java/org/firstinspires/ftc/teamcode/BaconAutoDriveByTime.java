@@ -105,14 +105,14 @@ public class BaconAutoDriveByTime extends LinearOpMode {
         frontRightDrive.setPower(FORWARD_SPEED);
         backRightDrive.setPower(FORWARD_SPEED);;
         runtime.reset();
-        while (opModeIsActive() && (runtime.seconds() < 0.5)) {
+        while (opModeIsActive() && (runtime.seconds() < 0.2)) {
             telemetry.addData("Path", "Leg 1: %4.1f S Elapsed", runtime.seconds());
             telemetry.update();
         }
         frontLeftDrive.setPower(0);
         backLeftDrive.setPower(0);
         frontRightDrive.setPower(0);
-        backRightDrive.setPower(0);;
+        backRightDrive.setPower(0);
 
 
         telemetry.addData("Path", "Complete");
