@@ -81,14 +81,19 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
 
     private DcMotor baconIntakeMotor = null;
 
-    DcMotorEx baconShooterMotor = null;
+    private DcMotorEx baconShooterMotor = null;
     private CRServo baconSliderServo = null;
     private CRServo baconSpatulaServo = null;
     private DcMotor baconAscendingMotor = null;
 
 
-    private double targetPollenPower = 0.70;
-    private double targetNectarPower = 0.92;
+    // private double targetPollenPower = 0.70;
+    // private double targetNectarPower = 0.92;
+    private double targetPollenVelocity = 1520;
+    private double targetNectarVelocity = 1620;
+
+    // Default PIDF values taken from getting started guide
+    // Make NEW_P larger to get the motor to recover faster
     public static final double NEW_P = 1.2;
     public static final double NEW_I = 0;
     public static final double NEW_D = 0;
@@ -134,6 +139,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
         waitForStart();
         runtime.reset();
 
+        // TODO: pidfOrig is an unused variable. Do we still need it?
         PIDFCoefficients pidfOrig = baconShooterMotor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
 
         // Change coefficients using methods included with DcMotorEx class.
@@ -143,7 +149,8 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
 
         // Re-read coefficients and verify change.
         PIDFCoefficients pidfModified = baconShooterMotor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
-        double baconTargetVelocity=1520;
+        double baconTargetVelocity = targetPollenVelocity;
+        double baconShooterMotorVelocityChange = 0;
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
@@ -211,10 +218,10 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             boolean baconIntakeInput = gamepad2.right_bumper;
             float baconIntakeReverseInput = gamepad2.right_trigger;
             double baconIntakeMotorPower = 0;
-            //If pressed, then track the power of BaconLB (1 or 0)
+            // If pressed, then track the power of BaconLB (1 or 0)
             if (baconIntakeInput == true) {
                 baconIntakeMotorPower = 1;
-            } else if (baconIntakeReverseInput>0.5) {
+            } else if (baconIntakeReverseInput > 0.5) {
                 baconIntakeMotorPower= -1;
             } else {
                 baconIntakeMotorPower = 0;
@@ -227,30 +234,35 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             boolean baconShooterIncrease = gamepad2.dpad_up;
             boolean baconShooterDecrease = gamepad2.dpad_down;
 
-            //this is where we check for change with up dpad or down dpad
-            if (baconShooterIncrease == true && baconShooterMotorP < 6) {
-                baconTargetVelocity += 0.0001;
-            } else if (baconShooterDecrease == true && baconShooterMotorP > 0.1) {
-                baconTargetVelocity -= 0.0001;
+            // this is where we check for change with up dpad or down dpad
+            if (baconShooterIncrease == true && baconShooterMotorVelocityChange < 1000) {
+                baconShooterMotorVelocityChange += 0.0001;
+            } else if (baconShooterDecrease == true && baconShooterMotorVelocityChange > -1000) {
+                baconShooterMotorVelocityChange -= 0.0001;
             }
 
             // If trigger pressed, shoot with nectar power level
-            // If bumper pressed, shoot with pollen power level
-            //
-            /*
+            // Otherwise default to shoot with pollen power level
             if (baconShooterTriggerInput > 0.2) {
-                baconTargetVelocity = targetNectarPower + baconShooterMotorPowerChange;
-            } else if (baconShooterInput == true) {
-                baconTargetVelocity = targetPollenPower + baconShooterMotorPowerChange;
+                baconTargetVelocity = targetNectarVelocity + baconShooterMotorVelocityChange;
             } else {
-                baconTargetVelocity = 0;
+                baconTargetVelocity = targetPollenVelocity + baconShooterMotorVelocityChange;
             }
 
-             */
-            //Send to BaconInputMotor
-            baconShooterMotor.setPower(baconTargetVelocity);
+            // Adjust proportional
+            if (gamepad2.dpadLeftWasPressed()) {
+                pidfNew.p += 0.01;
+            } else if (gamepad2.dpadRightWasPressed()) {
+                pidfNew.p -= 0.01;
+            }
 
-            //send power to bacon conveyors
+            // Send to BaconInputMotor
+            // TODO: This was a bug.  Still setting power instead of velocity in RPM mode.
+            // baconShooterMotor.setPower(baconTargetVelocity);
+            baconShooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfNew);
+            baconShooterMotor.setVelocity(baconTargetVelocity);
+
+            // send power to bacon conveyors
 
             double baconAscendingPower = 0;
             double baconSliderPower = 0;
@@ -259,16 +271,19 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             if (gamepad2.y == true) {
                 baconAscendingPower = 1;
                 baconSliderPower = 1;
-                baconSpatulaPower=1;
+                baconSpatulaPower = 1;
             } else if (gamepad2.a == true) {
                 baconAscendingPower = -1;
                 baconSliderPower = -1;
-                baconSpatulaPower=-1;
+                baconSpatulaPower = -1;
             } else {
                 baconAscendingPower = 0;
                 baconSliderPower = 0;
-                baconSpatulaPower=0;
+                baconSpatulaPower = 0;
             }
+
+            // Comment out old spatula by position code
+            /*
             double baconSpatulaPosition = 0;
             //Send to BaconConvayers
             if(gamepad2.x == true){
@@ -276,6 +291,8 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             } else{
                 baconSpatulaPosition=0;
             }
+            */
+
             baconSpatulaServo.setPower(baconSpatulaPower);
             baconSliderServo.setPower(baconSliderPower);
             baconAscendingMotor.setPower(baconAscendingPower);
@@ -284,15 +301,21 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             telemetry.addData("Status", "Run Time: " + runtime.toString());
             telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
             telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
-            telemetry.addData("Intake ballintakething", "%4.2f" , baconIntakeMotorPower );
-            telemetry.addData("Shooter power", "%4.2f" , baconTargetVelocity );
-            //telemetry.addData("Shooter power adjustment", "%4.2f" , 0 );
-            telemetry.addData("Ascender power", "%4.2f" , baconAscendingPower );
-            telemetry.addData("Slider power", "%4.2f" , baconSliderPower);
-            telemetry.addData("Spatula position", "%4.2f" , baconSpatulaPosition);
             telemetry.addData("Precision mode exists! ", "%s" , baconPrecisionMode ? "true" : "false" );
-            telemetry.addData("targetVelocity","%.01f",baconTargetVelocity);
-            telemetry.addData("currentVelocity","%.01f",baconShooterMotor.getVelocity());
+            telemetry.addData("Intake ballintakething", "%4.2f" , baconIntakeMotorPower );
+            // telemetry.addData("Ascender power", "%4.2f" , baconAscendingPower );
+            // telemetry.addData("Slider power", "%4.2f" , baconSliderPower);
+            telemetry.addData("Ascender / Slider / Spatula Power", "%4.2f / %4.2f / %4.2f" ,
+                    baconAscendingPower, baconSliderPower, baconSliderPower);
+            // telemetry.addData("Shooter power", "%4.2f" , baconTargetVelocity );
+
+            pidfModified = baconShooterMotor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+            telemetry.addData("P,I,D,F (modified)", "%.04f, %.04f, %.04f, %.04f",
+                    pidfModified.p, pidfModified.i, pidfModified.d, pidfModified.f);
+            // telemetry.addData("Spatula position", "%4.2f" , baconSpatulaPosition);
+            // telemetry.addData("Shooter power adjustment", "%4.2f" , 0 );
+            telemetry.addData("Shooter targetVelocity","%.01f",baconTargetVelocity);
+            telemetry.addData("Shooter currentVelocity","%.01f",baconShooterMotor.getVelocity());
             telemetry.update();
 
         }
