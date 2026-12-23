@@ -78,8 +78,8 @@ public class ConceptChangePIDF extends LinearOpMode {
                     pidfOrig.p, pidfOrig.i, pidfOrig.d, pidfOrig.f);
             telemetry.addData("P,I,D,F (modified)", "%.04f, %.04f, %.04f, %.04f",
                     pidfModified.p, pidfModified.i, pidfModified.d, pidfModified.f);
-            telemetry.addData("targetVelocity","%.01f",targetVelocity);
-            telemetry.addData("currentVelocity","%.01f",motorExShooterBacon.getVelocity());
+            telemetry.addData("targetVelocity", "%.01f",targetVelocity);
+            telemetry.addData("currentVelocity", "%.01f", motorExShooterBacon.getVelocity());
             telemetry.update();
         }
     }
